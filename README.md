@@ -40,9 +40,9 @@
 允许复制、转载，转载必须标注作者、项目名、存证来源；禁止去署名、篡改、冒充原创。闭源商用、衍生专利申报须书面授权。
 
 ## 关联账户
-gitee    https://gitee.com/GranularSutra/KongQuYingZhi
-github   https://github.com/GranularSutra/KongQuYingZhi
-bilibili https://space.bilibili.com/21497207
+- gitee    https://gitee.com/GranularSutra/KongQuYingZhi
+- github   https://github.com/GranularSutra/KongQuYingZhi
+- bilibili https://space.bilibili.com/21497207
 
 
 
