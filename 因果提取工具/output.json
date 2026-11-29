@@ -1,0 +1,114 @@
+[
+  {
+    "level": 0,
+    "type": "pair",
+    "keyword": "因为...所以",
+    "cause": "连续暴雨导致河水暴涨，",
+    "effect": "堤坝面临溃堤风险。",
+    "source": "因为连续暴雨导致河水暴涨，所以堤坝面临溃堤风险。"
+  },
+  {
+    "level": 1,
+    "type": "single",
+    "keyword": "导致",
+    "before": "连续暴雨",
+    "after": "河水暴涨，",
+    "source": "连续暴雨导致河水暴涨，"
+  },
+  {
+    "level": 0,
+    "type": "single",
+    "keyword": "于是",
+    "before": "水势太大，",
+    "after": "救援队不得不放弃搜救。",
+    "source": "水势太大，于是救援队不得不放弃搜救。"
+  },
+  {
+    "level": 0,
+    "type": "single",
+    "keyword": "招致",
+    "before": "他疏忽大意，",
+    "after": "了全盘失败。",
+    "source": "他疏忽大意，招致了全盘失败。"
+  },
+  {
+    "level": 0,
+    "type": "single",
+    "keyword": "导致",
+    "before": "错误的决策",
+    "after": "了不可挽回的损失。",
+    "source": "错误的决策导致了不可挽回的损失。"
+  },
+  {
+    "level": 0,
+    "type": "pair",
+    "keyword": "因为...所以",
+    "cause": "下雨，",
+    "effect": "比赛取消了。",
+    "source": "因为下雨，所以比赛取消了。"
+  },
+  {
+    "level": 0,
+    "type": "single",
+    "keyword": "导致",
+    "before": "他熬夜，",
+    "after": "第二天迟到。",
+    "source": "他熬夜，导致第二天迟到。"
+  },
+  {
+    "level": 0,
+    "type": "single",
+    "keyword": "致使",
+    "before": "他忘记定闹钟，",
+    "after": "错过了早班车。",
+    "source": "他忘记定闹钟，致使错过了早班车。"
+  },
+  {
+    "level": 0,
+    "type": "single",
+    "keyword": "导致",
+    "before": "连续暴雨",
+    "after": "河水暴涨，所以堤坝面临溃堤风险。",
+    "source": "连续暴雨导致河水暴涨，所以堤坝面临溃堤风险。"
+  },
+  {
+    "level": 0,
+    "type": "pair",
+    "keyword": "由于...因此",
+    "cause": "资源不足，",
+    "effect": "项目被迫中止。",
+    "source": "由于资源不足，因此项目被迫中止。"
+  },
+  {
+    "level": 0,
+    "type": "pair",
+    "keyword": "之所以...是因为",
+    "cause": "成功，",
+    "effect": "他坚持努力。",
+    "source": "他之所以成功，是因为他坚持努力。"
+  },
+  {
+    "level": 0,
+    "type": "pair",
+    "keyword": "既然...就",
+    "cause": "你来了，",
+    "effect": "一起吃饭吧。",
+    "source": "既然你来了，就一起吃饭吧。"
+  },
+  {
+    "level": 0,
+    "type": "single",
+    "keyword": "导致",
+    "before": "因为a所以b；a=连续暴雨",
+    "after": "河水暴涨=c导致d。",
+    "source": "因为a所以b；a=连续暴雨导致河水暴涨=c导致d。"
+  },
+  {
+    "level": 1,
+    "type": "single",
+    "keyword": "导致",
+    "before": "河水暴涨=c",
+    "after": "d。",
+    "source": "河水暴涨=c导致d。"
+  }
+]

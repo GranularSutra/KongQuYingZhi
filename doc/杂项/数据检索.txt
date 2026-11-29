@@ -1,0 +1,32 @@
+```text
+chars    字条
+words    词条
+patterns 句型骨架
+index    字/词的关联索引
+entries  常识条目
+```
+
+对应关系：
+
+```text
+chars     → 单字记录
+words     → 词条记录（一词一义）
+patterns  → 句型骨架
+index     → 字/词的关联索引（关键词 → 序号）
+entries   → 常识条目（完整描述）
+```
+
+流程不变：
+
+```text
+输入文字
+→ chars + words 切分
+→ patterns 匹配骨架
+→ index 查关联序号
+→ entries 取常识条目
+→ 输出
+```
+
+一句话：
+
+**字条切分，词条标注，骨架匹配，索引定位，条目取用。**

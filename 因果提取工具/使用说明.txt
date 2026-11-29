@@ -1,0 +1,11 @@
+# 全部处理
+python test.py input.txt output.json
+
+# 处理第0-10000行
+python test.py input.txt output.json [0,10000]
+
+# 从第10000行到末尾
+python test.py input.txt output.json [10000]
+
+# 处理第100-999行
+python test.py input.txt output.json [100,1000]
