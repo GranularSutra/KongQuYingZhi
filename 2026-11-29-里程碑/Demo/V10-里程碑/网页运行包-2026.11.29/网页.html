@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>空曲映智 · 指针内核 在线解析（带耗时统计）</title>
+<style>
+  :root{--ink:#1c1c1e;--sub:#6b6b70;--line:#e6e6ea;--bg:#fbfbfc;--hi:#0b6e4f;--warn:#a15c00;--bad:#b3261e;--bar:#f2f3f5;}
+  *{box-sizing:border-box;}
+  body{margin:0;font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);}
+  header{padding:20px 28px 12px;border-bottom:1px solid var(--line);background:#fff;}
+  h1{margin:0 0 4px;font-size:20px;letter-spacing:.5px;}
+  .sub{color:var(--sub);font-size:13px;}
+  .links{font-size:12px;color:var(--sub);margin-top:6px;}
+  .links a{color:var(--hi);text-decoration:none;border-bottom:1px solid rgba(11,110,79,.3);}
+  .links a:hover{border-bottom-color:var(--hi);}
+  .perfbar{display:flex;flex-wrap:wrap;gap:18px;padding:9px 28px;background:var(--bar);border-bottom:1px solid var(--line);
+    font-size:12px;color:#3c3c40;font-family:ui-monospace,Menlo,monospace;}
+  .perfbar b{font-weight:600;color:var(--hi);}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+  section{padding:18px 24px;min-height:66vh;}
+  #left{border-right:1px solid var(--line);}
+  h2{font-size:15px;margin:0 0 10px;padding-left:8px;border-left:3px solid var(--hi);}
+  textarea,input[type=text]{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);
+    border-radius:6px;background:#fff;resize:vertical;}
+  textarea{min-height:70px;}
+  .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  button{font:inherit;padding:7px 15px;border:1px solid var(--hi);background:var(--hi);color:#fff;
+    border-radius:6px;cursor:pointer;}
+  button.ghost{background:#fff;color:var(--hi);}
+  button:disabled{opacity:.5;cursor:default;}
+  .hint{color:var(--sub);font-size:12px;margin-top:8px;}
+  .perf{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#3c3c40;background:#fff;
+    border:1px solid var(--line);border-radius:6px;padding:7px 10px;margin-top:12px;}
+  .perf .k{color:var(--sub);}
+  .toks{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;}
+  .tk{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;min-width:64px;}
+  .tk .w{font-size:16px;font-weight:600;letter-spacing:.5px;}
+  .tk .m{font-size:11px;color:var(--sub);margin-top:3px;font-family:ui-monospace,Menlo,monospace;}
+  .tk .r{font-size:11px;margin-top:2px;}
+  .tk.unk{border-color:#e5b8b4;background:#fdf6f5;}
+  .tk.amb{border-color:#e8d3a8;background:#fdfaf3;}
+  .tk .flag{font-size:10px;color:var(--bad);}
+  .tk .flaga{font-size:10px;color:var(--warn);}
+  .cuts{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--sub);margin-top:8px;}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+  th{color:var(--sub);font-weight:500;font-size:12px;}
+  td.r{font-family:ui-monospace,Menlo,monospace;}
+  .ans{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;
+    padding:12px 14px;margin-top:12px;min-height:56px;}
+  .meta{font-size:12px;color:var(--sub);margin-top:10px;}
+  .err{color:var(--bad);}
+  footer{padding:14px 28px 26px;color:var(--sub);font-size:12px;border-top:1px solid var(--line);line-height:1.9;}
+  footer a{color:var(--hi);text-decoration:none;}
+  @media(max-width:900px){main{grid-template-columns:1fr;} #left{border-right:0;border-bottom:1px solid var(--line);}}
+</style>
+</head>
+<body>
+<header>
+  <h1>空曲映智 · 指针内核 在线解析</h1>
+  <div class="sub">跑的是 <code>指针内核.py</code> 本身（服务端直接调用），不是另写的前端版本。所有耗时都在下面标出。</div>
+  <div class="links">Gitee <a href="https://gitee.com/GranularSutra/KongQuYingZhi" target="_blank" rel="noopener">GranularSutra/KongQuYingZhi</a>
+    · GitHub <a href="https://github.com/GranularSutra/KongQuYingZhi" target="_blank" rel="noopener">GranularSutra/KongQuYingZhi</a>
+    · Bilibili <a href="https://space.bilibili.com/214972207" target="_blank" rel="noopener">214972207</a></div>
+</header>
+
+<div class="perfbar" id="bar">
+  <span id="p-load">词库加载 …</span>
+  <span id="p-parse">分词 0 次</span>
+  <span id="p-ask">问答 0 次</span>
+  <span id="p-rt">往返平均 …</span>
+</div>
+
+<main>
+  <section id="left">
+    <h2>① 给句子：切词 / 标注 / 命中 / 读法</h2>
+    <textarea id="sent">他昨天在北京开会。雨燕飞得很快。</textarea>
+    <div class="row">
+      <button id="go1">解析</button>
+      <button class="ghost" id="ex1">示例</button>
+      <button class="ghost" id="bench1">基准 20 次</button>
+    </div>
+    <div class="hint">每块显示：词 / 角色 / 标签 / 是否在词库。红框＝未登录，黄框＝正反切法不一致。</div>
+    <div id="perf1"></div>
+    <div id="out1"></div>
+  </section>
+
+  <section id="right">
+    <h2>② 给材料 + 提问</h2>
+    <textarea id="mat">雨燕是鸟。它飞得很快。松树冬天叶子是针形。老张记性差。</textarea>
+    <input type="text" id="q" value="雨燕飞得快吗？" style="margin-top:10px;">
+    <div class="row">
+      <button id="go2">回答</button>
+      <button class="ghost" id="ex2">示例</button>
+      <button class="ghost" id="bench2">基准 20 次</button>
+    </div>
+    <div id="perf2"></div>
+    <div id="out2"></div>
+  </section>
+</main>
+
+<footer><b>空曲映智（KongQuYingZhi）</b> ｜ 实测可复现、亚毫秒解析、全链路白盒。<br>
+Gitee <a href="https://gitee.com/GranularSutra/KongQuYingZhi" target="_blank" rel="noopener">gitee.com/GranularSutra/KongQuYingZhi</a> ·
+GitHub <a href="https://github.com/GranularSutra/KongQuYingZhi" target="_blank" rel="noopener">github.com/GranularSutra/KongQuYingZhi</a> ·
+Bilibili <a href="https://space.bilibili.com/214972207" target="_blank" rel="noopener">space.bilibili.com/214972207</a><br>
+全量读法与回归测试以 <code>本地问答/指针内核.py</code> + <code>测试-理解.py</code> 为准。耗时口径：服务端＝内核计算时间；往返＝浏览器墙钟（含 HTTP）。</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => (s??'').toString().replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const round = (x,n=2) => (Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toFixed(n);
+
+const LOCAL = {parse:{n:0,total:0}, ask:{n:0,total:0}, rt:{n:0,total:0}};
+const SRV = {parse:{n:0,avg_ms:0}, ask:{n:0,avg_ms:0}, load_ms:0, words:0};
+
+async function post(url, body){
+  const t0 = performance.now();
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const t1 = performance.now();
+  const d = await r.json();
+  d.__rt = t1 - t0;                      // 含网络往返的墙钟
+  return d;
+}
+
+function noteLocal(kind, ms){
+  const s = LOCAL[kind]; s.n++; s.total += ms;
+  return {n:s.n, avg:s.total/s.n};
+}
+function noteRT(ms){
+  const s = LOCAL.rt; s.n++; s.total += ms;
+  return s.total/s.n;
+}
+
+function barText(){
+  return [
+    `词库加载 <b>${round(SRV.load_ms,1)} ms</b>（${SRV.words} 词）`,
+    `分词 <b>${SRV.parse.n}</b> 次 · 服务端平均 <b>${round(SRV.parse.avg_ms)} ms</b>`,
+    `问答 <b>${SRV.ask.n}</b> 次 · 服务端平均 <b>${round(SRV.ask.avg_ms)} ms</b>`,
+    `往返平均 <b>${LOCAL.rt.n?round(LOCAL.rt.total/LOCAL.rt.n):0} ms</b>`,
+  ].join('');
+}
+async function refreshServer(){
+  try{
+    const s = await (await fetch('/stats')).json();
+    SRV.load_ms = s.load_ms; SRV.words = s.words;
+    SRV.parse = s.parse; SRV.ask = s.ask;
+    $('#bar').innerHTML = barText();
+  }catch(e){}
+}
+
+function perfHTML(kind, p, rt){
+  const L = LOCAL[kind];
+  const avgAll = L.n ? L.total/L.n : p.avg_ms;
+  return `<div class="perf">
+    <span class="k">本次</span> 服务端 <b>${round(p.ms,3)}</b> ms ｜ 往返 <b>${round(rt,2)}</b> ms
+    ｜ <span class="k">累计</span> ${L.n} 次 · 平均 <b>${round(avgAll,3)}</b> ms
+    ｜ <b>${round(1000/avgAll,1)}</b> 次/秒
+    ${kind==='parse' ? `｜ <span class="k">切词</span> ${round(p.tokenize_ms,3)} ms · <span class="k">读法</span> ${round(p.read_ms,3)} ms` : `｜ <span class="k">入库</span> ${round(p.load_ms,3)} ms · <span class="k">回答</span> ${round(p.answer_ms,3)} ms`}
+  </div>`;
+}
+
+function tokHTML(t){
+  if(t.roles.join('/')==='P'){ return `<div class="tk"><div class="w">${esc(t.w)}</div><div class="m">标点</div></div>`; }
+  const cls = t.unknown ? 'tk unk' : (t.amb ? 'tk amb' : 'tk');
+  const flag = t.unknown ? '<div class="flag">未登录</div>' : (t.amb ? '<div class="flaga">切法不一致</div>' : '');
+  return `<div class="${cls}"><div class="w">${esc(t.w)}</div>
+    <div class="r">${esc(t.roles.join('/'))} · ${esc(t.tags.join('/'))}</div>
+    <div class="m">${t.in_lex?'命中':'未登录'}${t.amb?' · 有歧义':''}</div>${flag}</div>`;
+}
+
+function factTable(fs){
+  if(!fs.length) return '<div class="meta err">这条读不出事实</div>';
+  const rows = fs.map(f=>{
+    const ex = [];
+    if(f.neg) ex.push('否定');
+    if(f.quant) ex.push('量:'+f.quant);
+    if(f.deg) ex.push('程度:'+f.deg);
+    if(f.topic) ex.push('话题:'+f.topic);
+    if(f.cond) ex.push('条件:'+f.cond);
+    return `<tr><td>${esc(f.subj)||'—'}</td><td class="r">${esc(f.rel)}</td><td>${esc(f.obj)||'—'}</td>
+      <td>${ex.length?esc(ex.join(' · ')):'—'}</td><td class="r">${esc(f.mode)||''}</td></tr>`;
+  }).join('');
+  return `<table><thead><tr><th>主体</th><th>关系</th><th>客体</th><th>附加</th><th>语序</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+async function doParse(){
+  const d = await post('/parse', {text: $('#sent').value});
+  if(!d.ok) return {ok:false};
+  const L = noteLocal('parse', d.perf.ms);
+  const rt = noteRT(d.__rt);
+  $('#perf1').innerHTML = perfHTML('parse', d.perf, d.__rt);
+  $('#out1').innerHTML = d.entries.map(e=>`
+    <div class="toks">${e.tokens.map(tokHTML).join('')}</div>
+    <div class="cuts">切法：${e.patterns.map(p=>esc(p)).join(' ｜ ')}</div>
+    ${factTable(e.facts)}`).join('<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">')
+    + `<div class="meta">${esc(d.stats).replace(/\n/g,' · ')}</div>`;
+  refreshServer();
+  return {ok:true, d};
+}
+
+async function doAsk(){
+  const d = await post('/ask', {text: $('#mat').value, q: $('#q').value});
+  if(!d.ok) return {ok:false};
+  noteLocal('ask', d.perf.ms);
+  noteRT(d.__rt);
+  $('#perf2').innerHTML = perfHTML('ask', d.perf, d.__rt);
+  $('#out2').innerHTML = `<div class="ans">${esc(d.answer)}</div>`;
+  refreshServer();
+  return {ok:true, d};
+}
+
+$('#go1').onclick = () => doParse();
+$('#go2').onclick = () => doAsk();
+$('#ex1').onclick = () => { $('#sent').value = '我的不是你的。你今天买的什么？他能吃三碗饭。'; doParse(); };
+$('#ex2').onclick = () => { $('#q').value = '雨燕是什么'; doAsk(); };
+
+/* 基准：各跑 20 次，给出平均 / 最快 / 最慢 / 吞吐 */
+async function bench(kind){
+  const btn = kind==='parse' ? $('#bench1') : $('#bench2');
+  btn.disabled = true;
+  const N = 20, ms = [], rts = [];
+  for(let i=0;i<N;i++){
+    const d = kind==='parse' ? await post('/parse',{text:$('#sent').value})
+                             : await post('/ask',{text:$('#mat').value,q:$('#q').value});
+    if(d.ok){ ms.push(d.perf.ms); rts.push(d.__rt); noteLocal(kind, d.perf.ms); noteRT(d.__rt); }
+  }
+  btn.disabled = false;
+  const avg = ms.reduce((a,b)=>a+b,0)/ms.length;
+  const rt = rts.reduce((a,b)=>a+b,0)/rts.length;
+  const box = kind==='parse' ? $('#perf1') : $('#perf2');
+  box.innerHTML = `<div class="perf"><span class="k">基准 ${ms.length} 次</span>
+    服务端 平均 <b>${round(avg,3)}</b> ms · 最快 ${round(Math.min(...ms),3)} · 最慢 ${round(Math.max(...ms),3)}
+    ｜ 吞吐 <b>${round(1000/avg,1)}</b> 次/秒 ｜ 往返平均 <b>${round(rt,2)}</b> ms</div>`;
+  refreshServer();
+}
+$('#bench1').onclick = () => bench('parse');
+$('#bench2').onclick = () => bench('ask');
+
+window.addEventListener('load', () => {
+  refreshServer();
+  setTimeout(()=>{ doParse(); doAsk(); }, 300);
+});
+</script>
+</body>
+</html>

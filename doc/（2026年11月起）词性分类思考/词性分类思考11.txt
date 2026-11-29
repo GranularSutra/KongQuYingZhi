@@ -105,11 +105,12 @@ a_other	兜底。刻画其他
 f_logic_and	和、伙同
 f_logic_because	因为、由于
 f_logic_result	导致、所以
-f_logic_if	如果、假使、一旦、即使、纵使
+f_logic_if	如果、假使、一旦、即使、纵使。（表示“状态描述+该状态下的应对”，举例“即使你来了，我也不会原谅你”。）
 f_logic_but	但是、然而
 f_logic_even	甚至
 f_logic_then	于是、就、然后、之后、后来
 f_logic_other	其他连接：其余小众连接
+f_logic_unreal	宁愿（虚拟/反事实）
 f_at_loc	在、于
 f_at_time	在、当、正值、恰逢、适、至、于、趁；刚（短暂。我刚来）、还（持续。趁他还不知道）
 f_time_will	会，即将，快（它快死了）；马上，立刻，即刻
