@@ -1,6 +1,7 @@
 [English](./README.en.md) | **简体中文**
 # 空曲映智
 **白盒多模态体系 · 句子级推理 · 文字链路无矩阵运算 · 脱离Transformer范式**
+<img width="2380" height="2025" alt="image" src="https://github.com/user-attachments/assets/dd1f9a93-2bf0-4e79-803a-ffa2f7423325" />
 
 ## 核心立论
 语言智能的本质是结构（句法、因果、时空逻辑）的识别复用，而非词频统计拟合。
