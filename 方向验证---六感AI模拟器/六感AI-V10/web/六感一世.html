@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>六感 · 一世</title>
+<style>
+:root{
+  --paper:#f5efe2; --paper2:#faf6ec; --ink:#2b2723; --ink2:#5a5247;
+  --line:#cdbfa3; --zhu:#b6402f; --qing:#3d6455; --jin:#a9803a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:#e8dfcb;
+  background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.55),transparent 45%),
+                   radial-gradient(circle at 85% 80%,rgba(180,160,120,.18),transparent 50%);
+  font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+  color:var(--ink); display:flex;justify-content:center;padding:14px;
+}
+.frame{
+  width:100%;max-width:1080px;height:calc(100vh - 28px);
+  background:var(--paper);border:2px solid var(--ink);border-radius:14px;
+  box-shadow:0 10px 30px rgba(60,45,20,.18),inset 0 0 0 6px var(--paper2);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.top{display:flex;align-items:center;gap:8px;padding:10px 14px;
+  border-bottom:1px solid var(--line);background:var(--paper2);flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.14em;font-size:15px;margin-right:6px}
+.brand b{color:var(--zhu)}
+.chip{border:1.5px solid var(--ink);border-radius:8px;background:#fffdf6;
+  padding:4px 10px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.15s}
+.chip:hover{background:#f2ead9}
+.chip:disabled{opacity:.42;cursor:default}
+.chip.on{background:var(--ink);color:var(--paper2)}
+.spacer{flex:1}
+.status{display:flex;align-items:center;gap:12px;padding:9px 16px;border-bottom:1px solid var(--line)}
+.realm{font-size:19px;font-weight:700;color:var(--zhu);min-width:76px;letter-spacing:.08em}
+.bar{flex:1;height:11px;border:1.5px solid var(--ink);border-radius:8px;background:#ece2cc;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--qing),#6f9b86);width:0;transition:width .3s}
+.meta{font-size:13px;color:var(--ink2);white-space:nowrap}
+.meta b{color:var(--ink);font-weight:600}
+.main{flex:1;display:flex;gap:12px;padding:12px;min-height:0}
+.left{width:248px;display:flex;flex-direction:column;gap:9px;flex-shrink:0}
+.art{height:150px;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;position:relative}
+.art svg{display:block;width:100%;height:100%}
+.art .seal{position:absolute;left:8px;top:8px;background:#fffdf6;border:1.5px solid var(--ink);
+  border-radius:6px;padding:2px 9px;font-size:12px;letter-spacing:.1em}
+.attr{display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);
+  border-radius:9px;background:#fffdf6;padding:6px 11px;font-size:14px}
+.attr .ic{width:17px;height:17px;flex-shrink:0}
+.attr .nm{flex:1;letter-spacing:.06em}
+.attr .vl{font-weight:700;font-size:15px}
+.foot{font-size:12px;color:var(--ink2);line-height:1.7;padding-left:2px}
+.right{flex:1;display:flex;flex-direction:column;min-width:0;gap:10px}
+.logwrap{flex:1;border:1.5px solid var(--ink);border-radius:10px;background:#fffdf6;
+  overflow-y:auto;padding:12px 16px;min-height:0}
+.logwrap::-webkit-scrollbar{width:8px}
+.logwrap::-webkit-scrollbar-thumb{background:#c9bda3;border-radius:4px}
+.ev{display:flex;gap:12px;padding:6px 0;border-bottom:1px dashed #e3d8c1;line-height:1.7}
+.ev:last-child{border-bottom:none}
+.ev .age{color:var(--qing);font-weight:700;font-size:12.5px;min-width:62px;padding-top:3px;white-space:nowrap}
+.ev .tx{flex:1;font-size:14.5px}
+.ev .tx .tag{display:block;font-size:12.5px;margin-top:2px}
+.up{color:var(--qing)} .dn{color:var(--zhu)} .hi{color:var(--jin)} .dim{color:#8b8071;font-size:13px}
+.ev.big .tx{font-weight:700}
+.gate{border:1.5px solid var(--ink);border-radius:10px;background:#fbf3e2;padding:12px 14px}
+.gate h3{font-size:15px;letter-spacing:.08em;margin-bottom:6px}
+.gate h3 span{color:var(--zhu)}
+.gate p{font-size:14px;line-height:1.8;color:#40382e;margin-bottom:9px}
+.opts{display:flex;gap:9px;flex-wrap:wrap}
+.opt{flex:1;min-width:118px;padding:10px 8px;border:1.5px solid var(--ink);border-radius:9px;
+  background:#fffdf6;font-family:inherit;font-size:14px;cursor:pointer;color:var(--ink);transition:.15s;line-height:1.4}
+.opt:hover{background:#f0e6cf;transform:translateY(-1px)}
+.opt small{display:block;font-size:11.5px;color:#7d7161;margin-top:3px}
+.opt:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.bottom{padding:9px 14px;border-top:1px solid var(--line);background:var(--paper2);display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink2)}
+.bottom .msg{flex:1}
+.acts{border-top:1px solid var(--line);background:#f2ebda;padding:9px 14px;display:flex;gap:9px;flex-wrap:wrap}
+.act{flex:1;min-width:110px;border:1.5px solid var(--ink);border-radius:9px;background:#fffdf6;
+  padding:8px 6px;font-family:inherit;font-size:13.5px;cursor:pointer;color:var(--ink);transition:.15s}
+.act:hover{background:#f6eeda}
+.act b{display:block;font-size:14px;letter-spacing:.06em}
+.act small{display:block;color:#7d7161;font-size:11px;margin-top:2px}
+.act:disabled{opacity:.38;cursor:not-allowed}
+.mask{position:fixed;inset:0;background:rgba(40,32,20,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.mask.on{display:flex}
+.sheet{width:100%;max-width:560px;background:var(--paper);border:2px solid var(--ink);border-radius:12px;
+  padding:20px 22px;box-shadow:0 14px 40px rgba(0,0,0,.3);max-height:86vh;overflow:auto}
+.sheet h2{font-size:17px;letter-spacing:.12em;margin-bottom:10px;color:var(--zhu)}
+.sheet h4{font-size:13px;letter-spacing:.1em;margin:14px 0 7px;color:var(--ink2);font-weight:500}
+.sheet p{font-size:14px;line-height:1.9;margin-bottom:8px}
+.sheet table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+.sheet th,.sheet td{border-bottom:1px solid var(--line);padding:4px;text-align:left}
+.sheet th{color:var(--ink2);font-weight:500}
+.sheet .close{margin-top:14px;width:100%;position:sticky;bottom:-1px;background:var(--paper);box-shadow:0 -8px 10px var(--paper)}
+.pickrow{display:flex;gap:8px;flex-wrap:wrap}
+.pick{flex:1;min-width:112px;border:1.5px solid var(--line);border-radius:9px;background:#fffdf6;
+  padding:8px;font-family:inherit;font-size:13px;cursor:pointer;text-align:left;color:var(--ink);line-height:1.5}
+.pick.on{border-color:var(--ink);background:#f0e6cf;box-shadow:inset 0 0 0 1px var(--ink)}
+.pick small{display:block;color:#7d7161;font-size:11px;margin-top:2px}
+.pt{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13.5px}
+.pt .nm{width:52px}
+.pt .bar2{flex:1;height:8px;background:#e6dbc2;border-radius:6px;overflow:hidden}
+.pt .bar2 i{display:block;height:100%;background:var(--qing)}
+.pt button{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);background:#fffdf6;
+  cursor:pointer;font-family:inherit;font-size:14px;line-height:1;color:var(--ink)}
+.pt button:disabled{opacity:.3;cursor:default}
+.pt .vl{width:20px;text-align:center;font-weight:700}
+.rg{display:flex;gap:6px;margin-top:4px}
+.rg span{flex:1;text-align:center;padding:6px 0;border:1.5px solid var(--line);border-radius:8px;font-size:13px;background:#fffdf6;opacity:.45}
+.rg span.on{border-color:var(--zhu);color:var(--zhu);font-weight:700;background:#fbeee9;opacity:1}
+@media (max-width:760px){
+  .main{flex-direction:column;overflow-y:auto}
+  .left{width:100%;flex-direction:row;flex-wrap:wrap}
+  .art{width:100%;height:92px}
+  .attr{flex:1;min-width:112px}
+  .foot{width:100%}
+  .right{flex:none}
+  .gate{order:-1}
+  .logwrap{flex:none;height:auto;min-height:0;max-height:none;overflow:visible}
+  .status{flex-wrap:wrap;gap:6px}
+  .bar{order:9;flex-basis:100%}
+  .act{min-width:44%}
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top">
+    <span class="brand">六感 <b>·</b> 一世</span>
+    <button class="chip" id="btnMenu">规矩</button>
+    <button class="chip" id="btnYear">快进一年</button>
+    <button class="chip" id="btnAuto">自动</button>
+    <button class="chip" id="btnBook">这本账</button>
+    <span class="spacer"></span>
+    <button class="chip" id="btnNew">重开一世</button>
+  </div>
+
+  <div class="status">
+    <span class="realm" id="realm">凡人</span>
+    <div class="bar"><i id="prog"></i></div>
+    <span class="meta" id="meta">12 岁 · 春 · 灵石 0</span>
+  </div>
+
+  <div class="main">
+    <div class="left">
+      <div class="art">
+        <span class="seal" id="seal">凡人</span>
+        <svg viewBox="0 0 248 150" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f7f1e0"/><stop offset="1" stop-color="#e8ddc4"/>
+            </linearGradient>
+            <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8fa89b"/><stop offset="1" stop-color="#5c7a6c"/>
+            </linearGradient>
+          </defs>
+          <rect width="248" height="150" fill="url(#sky)"/>
+          <circle cx="196" cy="30" r="14" fill="#e9d9b4" opacity=".9"/>
+          <path d="M0,108 L40,66 L66,94 L96,52 L132,100 L160,76 L196,110 L248,86 L248,150 L0,150 Z" fill="url(#mt)" opacity=".55"/>
+          <path d="M0,126 L34,96 L70,122 L110,86 L150,124 L190,100 L248,128 L248,150 L0,150 Z" fill="#3f5c50" opacity=".78"/>
+          <path d="M0,140 L60,130 L120,142 L186,132 L248,140 L248,150 L0,150 Z" fill="#2f463c"/>
+          <g stroke="#2f463c" stroke-width="1.4" fill="none" opacity=".8">
+            <path d="M118,134 L118,116 M112,122 L124,122 M114,128 L122,128"/>
+          </g>
+        </svg>
+      </div>
+      <div class="attr"><svg class="ic" viewBox="0 0 20 20"><path d="M3,17 L7,7 L11,12 L14,6 L17,17 Z" fill="#7d9b8b"/></svg><span class="nm">根骨</span><span class="vl" id="a0">3</span></div>
+      <div class="attr"><svg class="ic" viewBox="0 0 20 20"><path d="M4,16 L4,6 L11,4 L11,14 Z" fill="#c8a24a"/><path d="M11,8 L16,6 L16,15 L11,14 Z" fill="#d8b969"/></svg><span class="nm">悟性</span><span class="vl" id="a1">3</span></div>
+      <div class="attr"><svg class="ic" viewBox="0 0 20 20"><path d="M14,3 A8,8 0 1,0 15,15 A6,6 0 0,1 14,3 Z" fill="#7f9fc0"/></svg><span class="nm">心境</span><span class="vl" id="a2">3</span></div>
+      <div class="attr"><svg class="ic" viewBox="0 0 20 20"><path d="M3,14 L10,4 L17,14 Z" fill="none" stroke="#b6402f" stroke-width="1.6"/><path d="M10,6 L10,12" stroke="#b6402f" stroke-width="1.4"/></svg><span class="nm">机缘</span><span class="vl" id="a3">3</span></div>
+      <div class="attr"><svg class="ic" viewBox="0 0 20 20"><rect x="3" y="7" width="14" height="9" rx="2" fill="#b6402f"/><path d="M7,7 L7,5 A3,3 0 0,1 13,5 L13,7" fill="none" stroke="#8b2f22" stroke-width="1.4"/></svg><span class="nm">家世</span><span class="vl" id="a4">3</span></div>
+      <div class="foot" id="foot">—</div>
+    </div>
+
+    <div class="right">
+      <div class="logwrap" id="log"></div>
+      <div class="gate" id="gate" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="acts" id="acts"></div>
+
+  <div class="bottom">
+    <span class="msg" id="msg">先测灵根，再定这一世怎么走。</span>
+    <span id="tick">一拍 = 一季 = 三个月</span>
+  </div>
+</div>
+
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ============================================================
+   六感 · 一世  ——  data/*.def.txt 的渲染器
+   本文件里没有一个手写的世界常数：
+   境界、成率、灵气、事件、晋身成本，全部由 web/build.py
+   从 data/ 编译进下面的 WORLD，再由 buildData() 摊平成运行结构。
+   ============================================================ */
+
+var WORLD = {"meta":{"built":"2026-12-09 00:15","sources":[{"file":"境界.def.txt","tables":["境界","突破"],"rows":9},{"file":"09_关卡.def.txt","tables":["条件","关卡","试错"],"rows":34},{"file":"06_灵气.def.txt","tables":["灵气","灵气账"],"rows":12},{"file":"10_晋身成本.def.txt","tables":["晋身","座位","抢夺"],"rows":26},{"file":"宗门.def.txt","tables":["宗职","宗规模"],"rows":14},{"file":"55_事件.def.txt","tables":["事件","结局"],"rows":51}],"tables":14,"rows":146},"realm":[{"n":"凡人","life":60,"cost":0,"cum":0,"bottle":"-","power":1},{"n":"炼气","life":120,"cost":18,"cum":180,"bottle":"0.90","power":5},{"n":"筑基","life":200,"cost":182,"cum":1800,"bottle":"0.99","power":50},{"n":"金丹","life":500,"cost":1825,"cum":18000,"bottle":"0.99","power":500},{"n":"元婴","life":1200,"cost":18250,"cum":180000,"bottle":"-","power":5000}],"breakthrough":[{"from":"凡人","to":"炼气","stone":10,"year":3,"rate":0.2,"fail":"无事，再来","failCode":"none"},{"from":"炼气","to":"筑基","stone":180,"year":15,"rate":0.05,"fail":"经脉受损，寿减十年","failCode":"life10"},{"from":"筑基","to":"金丹","stone":1800,"year":60,"rate":0.02,"fail":"道基崩，废人","failCode":"cripple"},{"from":"金丹","to":"元婴","stone":18000,"year":200,"rate":0.005,"fail":"身死道消","failCode":"death"}],"cond":{"天资":{"上品":1.3,"中品":1.0,"下品":0.08},"勤勉":{"苦修":1.25,"正常":1.0,"懈怠":0.12},"方法":{"明师":1.25,"同门":1.0,"自学":0.1,"走岔":0.02},"功法":{"上乘":1.3,"中乘":1.0,"下乘":0.1,"野法":0.02},"地点":{"灵眼":1.35,"脉上":1.1,"脉边":1.0,"凡地":0.1},"福源":{"深厚":1.3,"平常":1.0,"薄":0.08},"人劫":{"无":1.0,"扰":0.1}},"stage":[{"name":"凡人→炼气","base":0.08,"items":3,"which":["天资","勤勉","方法"],"note":"按人口分布加权后约 1.5%，筛掉 98.5% 的人。这一关筛的是\"能不能开始\""},{"name":"炼气→筑基","base":0.4,"items":5,"which":["天资","勤勉","方法","功法","地点"],"note":"按修士群体加权后约 14%，与小宗 12 炼气 2 筑基吻合。筛的是\"配不配被培养\""},{"name":"筑基→金丹","base":0.16,"items":6,"which":["天资","勤勉","方法","功法","地点","福源"],"note":"加权后约 17%。这一关要运气，没运气的人到死都是筑基圆满"},{"name":"金丹→元婴","base":0.028,"items":7,"which":["天资","勤勉","方法","功法","地点","福源","人劫"],"note":"加权后约 5%。你越强，越多人想在你突破时动手"}],"tryInfo":{"炼气寿元":{"v":120.0,"note":"年。境界表"},"筑基寿元":{"v":200.0,"note":"年"},"金丹寿元":{"v":500.0,"note":"年"},"一次失败代价":{"v":10.0,"note":"年。经脉受损，寿减十年。筑基以上更狠"},"炼气能试几次":{"v":3.0,"note":"次。攒一次要十几年，失败还要减寿"},"筑基能试几次":{"v":2.0,"note":"次。越往上，攒一次越久，伤一次越重"},"结论":{"v":null,"note":"期望 20 次是算术。人生只给你两三次机会"}},"qi":[{"n":"灵眼","density":3.0,"plant":1.95,"breath":54,"note":"三阶脉正上方。全图只有天澜城一间屋压在这里"},{"n":"脉上","density":1.6,"plant":1.53,"breath":29,"note":"二阶脉。丹霞山、白石镇"},{"n":"脉边","density":0.9,"plant":1.32,"breath":16,"note":"一阶泉边上。青牛村离泉三百步，风一大就淡了"},{"n":"城","density":0.5,"plant":1.2,"breath":9,"note":"人多气浊。几万人一起呼吸，把灵气也稀释了"},{"n":"村","density":0.35,"plant":1.16,"breath":6,"note":"世界基准。**九成的人活在这一档**"},{"n":"荒野","density":0.25,"plant":1.11,"breath":5,"note":"林子深处反而干净，但没有田"}],"ascend":[{"key":"炼气→筑基·丹","gate":"炼气→筑基","item":"破境丹","stone":60,"note":"三颗。坊市有卖，一颗 20，买不到就自己炼，十炉成一炉"},{"key":"炼气→筑基·府","gate":"炼气→筑基","item":"洞府","stone":15,"note":"脉上开一眼石室。宗门给，散修租"},{"key":"炼气→筑基·护","gate":"炼气→筑基","item":"护法","stone":30,"note":"请两个同门守关。出事有人把你从岔路上拽回来"},{"key":"炼气→筑基·计","gate":"炼气→筑基","item":"合计","stone":105,"note":"这是「能修上去的人」的最低配置"},{"key":"筑基→金丹·丹","gate":"筑基→金丹","item":"结金丹","stone":300,"note":"一颗。丹方在宗门，散修买不到方子只能买丹"},{"key":"筑基→金丹·器","gate":"筑基→金丹","item":"抗劫法器","stone":400,"note":"第一道雷劫。没有法器，九成死在雷下"},{"key":"筑基→金丹·府","gate":"筑基→金丹","item":"洞府","stone":80,"note":"要二阶脉，且要封三年"},{"key":"筑基→金丹·护","gate":"筑基→金丹","item":"护法","stone":100,"note":"这一次要请筑基后期的师兄，价钱不一样"},{"key":"筑基→金丹·计","gate":"筑基→金丹","item":"合计","stone":880,"note":"一个筑基修士七年不吃不喝"},{"key":"金丹→元婴·丹","gate":"金丹→元婴","item":"凝婴丹","stone":1500,"note":"一颗。全图一年出不了三颗"},{"key":"金丹→元婴·器","gate":"金丹→元婴","item":"上品法宝","stone":2000,"note":"抗三道雷劫。中品顶不住第三道"},{"key":"金丹→元婴·阵","gate":"金丹→元婴","item":"阵盘","stone":800,"note":"护法阵。一个人扛不住，要靠阵"},{"key":"金丹→元婴·府","gate":"金丹→元婴","item":"灵眼洞府","stone":300,"note":"三阶脉正上方，全图一处。不是钱的问题，是排不排得上"},{"key":"金丹→元婴·计","gate":"金丹→元婴","item":"合计","stone":4600,"note":"一个金丹修士十五年全部收入"},{"key":"凡人·攒","gate":"凡人一生","item":"一辈子攒下的","stone":105,"note":"大多数人攒到死，只够一次筑基的配置"}],"seats":[{"项":"元婴席位","值":"3","换算":"席","说明":"当前衰期，年产 64000 ÷ 满额 18250 向下取整"},{"项":"元婴寿元","值":"1200","换算":"年","说明":"境界表"},{"项":"腾位速度","值":"400","换算":"年/席","说明":"1200 ÷ 3。三个位子，平均四百年空出一个"},{"项":"排队的人","值":"21","换算":"人","说明":"按抽样，一片大陆约 21 个金丹"},{"项":"中签率","值":"4.8","换算":"%","说明":"一个金丹遇上一生一次空位的概率：400 ÷ (400 × 21) × 100"},{"项":"结论","值":"二十一个人抢一个位子，四百年轮到一次","换算":"—","说明":"这不是竞争，这是抽签"}],"sect":[{"职":"掌门","类":"主","占脉%":"0","年耗石":"1825","管事":"1","约束":"金丹以上","说明":"一宗之主。多半是最后一个金丹，也是唯一一个"},{"职":"长老","类":"主","占脉%":"0","年耗石":"182","管事":"0","约束":"筑基后期","说明":"三到五个。管刑罚、管库房、管外事"},{"职":"执事","类":"杂","占脉%":"0","年耗石":"18","管事":"1","约束":"炼气中后期","说明":"跑腿、记账、管田、收租。管事的人不修炼，所以不能多"},{"职":"教习","类":"杂","占脉%":"0","年耗石":"182","管事":"1","约束":"筑基","说明":"教新弟子。一个教习带十来个人"},{"职":"内门弟子","类":"徒","占脉%":"0","年耗石":"18","管事":"0","约束":"炼气","说明":"有灵根的。宗门的心血，也是宗门的负担"},{"职":"外门弟子","类":"徒","占脉%":"0","年耗石":"18","管事":"0","约束":"炼气","说明":"干杂活的。挑水、砍柴、种灵田"},{"职":"杂役","类":"仆","占脉%":"0","年耗石":"0","管事":"0","约束":"凡人","说明":"不修炼。做饭、洗衣、修屋。宗门里最多的其实是他们"},{"职":"供奉","类":"客","占脉%":"0","年耗石":"182","管事":"0","约束":"筑基以上","说明":"不管事，只在打的时候出手。拿钱不干活，所以贵"},{"职":"炉工","类":"杂","占脉%":"0","年耗石":"18","管事":"1","约束":"炼气","说明":"看丹炉的。一炉三天不能离人"},{"职":"阵师","类":"杂","占脉%":"0","年耗石":"182","管事":"1","约束":"筑基","说明":"维护护山阵。断了阵，宗门就没了墙"}],"events":[{"id":"e0","text":"小时候的事记不太清了，只记得院子里那棵老槐树。","seg":"幼","w":3.0,"tag":"","eff":{}},{"id":"e1","text":"你攒了半年的铜板，给奶奶买了一根木簪子。","seg":"幼","w":2.0,"tag":"心境+1","eff":{"attr":{"2":1}}},{"id":"e2","text":"这一年你学会了吹口哨，吹得不太响。","seg":"幼","w":3.0,"tag":"","eff":{}},{"id":"e3","text":"在院子里晒了一年太阳，看了一年的云。","seg":"幼","w":3.0,"tag":"心境+1","eff":{"attr":{"2":1}}},{"id":"e4","text":"你背书背得比私塾里谁都快，先生夸了你一整天。","seg":"幼","w":1.0,"tag":"悟性+1","eff":{"attr":{"1":1}}},{"id":"e5","text":"你在雨后的山路上看见一道彩虹，一路追到尽头，那里什么也没有，可你很开心。","seg":"幼","w":2.0,"tag":"心境+1","eff":{"attr":{"2":1}}},{"id":"e6","text":"你跟着大人赶了几回集，学会了讨价还价。","seg":"幼","w":2.0,"tag":"智+1","eff":{"attr":{"1":1}}},{"id":"e7","text":"你照着口诀吐纳，打了个响亮的喷嚏，把桌上的灯吹灭了。","seg":"凡","w":2.0,"tag":"","eff":{}},{"id":"e8","text":"你在山溪里抓到一条会发光的小鱼，养在了竹筒里。","seg":"凡","w":1.0,"tag":"机缘+1","eff":{"attr":{"3":1}}},{"id":"e9","text":"你练得太急，胸口闷了好几天，长辈让你先学会好好喘气。","seg":"凡","w":2.0,"tag":"心境+1","eff":{"attr":{"2":1}}},{"id":"e10","text":"这一年雨水多，田里的稻子长得很好。","seg":"凡","w":3.0,"tag":"","eff":{}},{"id":"e11","text":"你在路边帮一位老婆婆推了一段车，她送了你一个热乎乎的馒头。","seg":"凡","w":2.0,"tag":"心境+1","eff":{"attr":{"2":1}}},{"id":"e12","text":"你第一次感觉到了灵气：像一只蚂蚁，从指尖慢慢爬到了手腕。","seg":"凡","w":1.0,"tag":"悟性+1","eff":{"attr":{"1":1}}},{"id":"e13","text":"你第一次打坐，盘了半个时辰的腿，站起来时两条腿都不是自己的了。","seg":"凡","w":3.0,"tag":"","eff":{}},{"id":"e14","text":"你还是没能引气入体。爹拍拍你的肩：「种地也挺好。」","seg":"凡","w":2.0,"tag":"心境+1","eff":{"attr":{"2":1}}},{"id":"e15","text":"帮着家里干了一年的活，日子过得平平淡淡。","seg":"凡","w":3.0,"tag":"","eff":{}},{"id":"e16","text":"你在镇上开了间小铺子，常有路过的人进来歇脚，顺便说两句闲话。","seg":"凡","w":1.0,"tag":"财+1","eff":{"stone":20}},{"id":"e17","text":"你成了家，孩子出生那天，院子里的老槐树开了花。","seg":"凡","w":1.0,"tag":"心境+2","eff":{"attr":{"2":2}}},{"id":"e18","text":"静坐吐纳了一年，灵气时有时无。","seg":"修","w":3.0,"tag":"","eff":{}},{"id":"e19","text":"吐纳、运功、睡觉，日子过得像钟摆。","seg":"修","w":4.0,"tag":"","eff":{}},{"id":"e20","text":"守着灵田过了一年，看着灵草一寸一寸长高。","seg":"修","w":3.0,"tag":"","eff":{}},{"id":"e21","text":"这一年炼了几回丹，大多数都糊了。","seg":"修","w":2.0,"tag":"心境-1","eff":{"attr":{"2":-1}}},{"id":"e22","text":"你画的符终于不再冒烟了，还在坊市卖出了两张。","seg":"修","w":1.0,"tag":"财+1","eff":{"stone":20}},{"id":"e23","text":"你头一回御剑，飞了三尺高，落地时摔了个结实。","seg":"修","w":1.0,"tag":"根骨+1","eff":{"attr":{"0":1}}},{"id":"e24","text":"你常在山顶看日出，看着看着，心里的结会松一点。","seg":"修","w":3.0,"tag":"心境+1","eff":{"attr":{"2":1}}},{"id":"e25","text":"你封了洞府，把剩下的日子全押在修为上。","seg":"修","w":2.0,"tag":"","eff":{}},{"id":"e26","text":"夜里打坐时看了一整年的星星，记住了好几个星座。","seg":"修","w":3.0,"tag":"","eff":{}},{"id":"e27","text":"你跟同门对练了一年，谁也没赢过谁几回。","seg":"修","w":2.0,"tag":"","eff":{}},{"id":"e28","text":"你在坊市里转了几圈，什么都没买，只看了个热闹。","seg":"修","w":3.0,"tag":"","eff":{}},{"id":"e29","text":"同门里一个出了名的刺头，非要和你在演武场过两招。你赢了，他从此见了你就绕道走。","seg":"修","w":1.0,"tag":"战绩+1","eff":{}},{"id":"e30","text":"你在山里认出了一株难得的灵草，挖回来种在了洞府门口。","seg":"修","w":1.0,"tag":"机缘+1","eff":{"attr":{"3":1}}},{"id":"e31","text":"一场暴雨把你困在一间废弃的木屋里三天，你盯着屋檐的滴水，悟出了一点东西。","seg":"修","w":1.0,"tag":"悟性+1","eff":{"attr":{"1":1}}},{"id":"e32","text":"藏经阁的老执事见你常来，悄悄塞给你一本批注过的心得。","seg":"修","w":1.0,"tag":"悟性+1","eff":{"attr":{"1":1}}},{"id":"e33","text":"你捡到一只受伤的小鸟，养好了伤放走，第二年它带着一窝小鸟回来看你。","seg":"修","w":1.0,"tag":"机缘+1","eff":{"attr":{"3":1}}},{"id":"e34","text":"你走过的地方，枯草会悄悄冒出新芽。","seg":"修","w":1.0,"tag":"","eff":{}},{"id":"e35","text":"你收到一封家书，说家里添了一个小侄子，长得很像你。","seg":"常","w":2.0,"tag":"心境+1","eff":{"attr":{"2":1}}},{"id":"e36","text":"这几年天下太平，你也乐得清闲。","seg":"常","w":3.0,"tag":"","eff":{}},{"id":"e37","text":"你攒了一年的钱，把家里那扇漏风的门换了。","seg":"常","w":2.0,"tag":"","eff":{}},{"id":"e38","text":"你遇到一位隐居的老前辈，陪他下了半年的棋，他教了你一套吐纳法。","seg":"常","w":1.0,"tag":"机缘+1","eff":{"attr":{"3":1}}},{"id":"e39","text":"你在古籍里读到一段话，琢磨了大半年，终于读懂了。","seg":"常","w":1.0,"tag":"悟性+1","eff":{"attr":{"1":1}}},{"id":"e40","text":"这几年你没什么长进，也不急。","seg":"常","w":3.0,"tag":"","eff":{}},{"id":"e41","text":"引气入体差了一口气，灵气散了大半，只好从头再攒。","seg":"败","w":4.0,"tag":"心境-1","eff":{"attr":{"2":-1}}},{"id":"e42","text":"你闭关时走了岔路，胸口闷了好几年才缓过来。","seg":"败","w":2.0,"tag":"心境-1","eff":{"attr":{"2":-1}}},{"id":"e43","text":"这一关你熬了太久，冲过去的时候手是抖的。","seg":"破","w":1.0,"tag":"心境+2","eff":{"attr":{"2":2}}},{"id":"e44","text":"修为满了，瓶颈像一层纸，你把它捅破了。","seg":"破","w":1.0,"tag":"心境+2","eff":{"attr":{"2":2}}},{"id":"e45","text":"寿元到了，你把手里的事放下，就此走了。","seg":"亡","w":1.0,"tag":"","eff":{}}]};
+
+/* ================= 数据适配层 ================= */
+function buildData(W){
+  var d = {};
+  d.world = W;
+  d.realm = W.realm.map(function(r){ return {n: r.n, life: r.life}; });
+  d.stage = W.stage.map(function(s){
+    return {name: s.name, base: s.base, items: s.items, which: s.which.slice(), note: s.note};
+  });
+  d.need = W.breakthrough.map(function(b){ return b.year; });      // 要年
+  d.cost = W.breakthrough.map(function(b){ return b.stone; });     // 要石
+  d.failNote = W.breakthrough.map(function(b){ return b.fail; });
+  d.failCode = W.breakthrough.map(function(b){ return b.failCode; });
+  d.triesLimit = [3, 3, 2, 1];   // 表：炼气能试 3 次、筑基 2 次；表没写的取 1
+  d.cond = W.cond;
+  d.condOrder = ['天资','勤勉','方法','功法','地点','福源','人劫'];
+  d.qiList = W.qi;
+  d.qi = {};
+  W.qi.forEach(function(q){ d.qi[q.n] = q.density; });
+  d.events = W.events;
+  d.ascend = W.ascend;
+  d.elements = ['金','木','水','火','土'];
+  d.season = ['春','夏','秋','冬'];
+  d.rangen = {1:1.30, 2:1.15, 3:1.00, 4:0.85, 5:0.70};  // 表现层：灵根数手感
+  d.cfg = {
+    triesPerLife: 3, gainSeason: 4, evRate: 0.10, noteEvery: 8,
+    witBase: 0.85, witDiv: 20, qiRef: 0.9,
+    failLife: -10, failMood: -1, danBoost: 1.35,
+    moodLow: 4, moodLowMul: 0.65, moodHigh: 10, moodHighMul: 1.10
+  };
+  d.origin = [
+    {id:'nong', name:'山村农家', sub:'家世 3 · 灵石 0 · 村（灵气 0.35）', jia:3, stone:0, qi:'村', place:'凡地'},
+    {id:'shang', name:'镇上商户', sub:'家世 6 · 灵石 40 · 城（灵气 0.50）', jia:6, stone:40, qi:'城', place:'凡地'},
+    {id:'lie', name:'山下猎户', sub:'家世 2 · 根骨 +2 · 荒野（0.25）', jia:2, stone:5, qi:'荒野', place:'凡地'},
+    {id:'xiu', name:'没落修士家', sub:'家世 8 · 灵石 80 · 脉边（0.90）', jia:8, stone:80, qi:'脉边', place:'脉边'}
+  ];
+  d.acts = [
+    {id:'zuo', name:'打坐', sub:'进度 ×1.35 · 无进项', merit:1.35, stone:0.0, ev:1.0},
+    {id:'cai', name:'采药杂役', sub:'灵石 ×1.7 · 进度 ×0.45', merit:0.45, stone:1.7, ev:1.0},
+    {id:'you', name:'下山游历', sub:'遇事 ×2.2 · 进度 ×0.55', merit:0.55, stone:0.8, ev:2.2},
+    {id:'dan', name:'开炉炼丹', sub:'耗 8 石 · 三成得丹', merit:0.6, stone:-2.0, ev:1.2, dan:true}
+  ];
+  return d;
+}
+var DATA = buildData(WORLD);
+
+/* ================= 工具 ================= */
+function ri(a,b){ return Math.floor(a + Math.random()*(b-a+1)); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function weighted(ps){
+  var t=0,i; for(i=0;i<ps.length;i++) t+=ps[i][1];
+  var r=Math.random()*t;
+  for(i=0;i<ps.length;i++){ r-=ps[i][1]; if(r<=0) return ps[i][0]; }
+  return ps[0][0];
+}
+
+/* ================= 状态 ================= */
+var S = null, autoTimer = null, lastPlain = '', lastHold = '';
+
+function freshState(){
+  return {
+    stage:'born', year:1, season:0, age:12,
+    realm:0, merit:0, stone:0, dan:0, life:60,
+    attrs:[3,3,3,3,3],
+    cond:{'天资':'中品','勤勉':'正常','方法':'自学','功法':'野法','地点':'凡地','福源':'平常','人劫':'无'},
+    qiLevel:'村',
+    sect:false, entered:false, tries:0, over:false, gateLock:true, curEv:null,
+    hurtUntil:0, triesBy:[0,0,0,0], blocked:false, crippled:false,
+    log:[], used:{}, flags:{fame:0,hurt:0,fabao:0},
+    rangen:3, elems:[], originId:'nong',
+    lastMsg:'先测灵根，再定这一世怎么走。'
+  };
+}
+
+/* ================= 结算原语 ================= */
+function applyEff(e){
+  if (!e) return;
+  if (typeof e.stone === 'number'){
+    var add = e.stone;
+    if (add < 0 && S.stone < -add) add = -S.stone;
+    S.stone += add;
+  }
+  if (e.life) S.life += e.life;
+  if (e.dan) S.dan += e.dan;
+  if (e.attr) for (var k in e.attr) S.attrs[+k] = Math.max(0, S.attrs[+k] + e.attr[k]);
+  if (e.cond) for (var c in e.cond) S.cond[c] = e.cond[c];
+  if (e.flag) for (var f in e.flag) S.flags[f] = (S.flags[f] || 0) + e.flag[f];
+  if (e.rand){
+    var tot = 0, i;
+    for (i = 0; i < e.rand.length; i++) tot += e.rand[i].p;
+    var r = Math.random() * tot;
+    for (i = 0; i < e.rand.length; i++){ r -= e.rand[i].p; if (r <= 0){ applyEff(e.rand[i].eff); break; } }
+  }
+}
+
+/* ================= 时钟 ================= */
+function seasonName(){ return DATA.season[S.season]; }
+function timeLabel(){ return S.age + ' 岁 ' + seasonName(); }
+function advance(){
+  S.season++;
+  if (S.season > 3){ S.season = 0; S.year++; S.age++; }
+}
+
+/* ================= 速度与进项 ================= */
+// 进度单位 = 年。1.0 表示"一年攒出一年份的修为"
+function speed(){
+  var C = DATA.cfg;
+  var qi = DATA.qi[S.qiLevel] || 0.35;
+  var wit = C.witBase + S.attrs[1] / C.witDiv;
+  var mood = S.attrs[2] < C.moodLow ? C.moodLowMul : (S.attrs[2] >= C.moodHigh ? C.moodHighMul : 1);
+  return (qi / C.qiRef) * wit * DATA.cond['勤勉'][S.cond['勤勉']] * DATA.rangen[S.rangen] * mood
+         * (S.crippled ? 0.5 : 1);
+}
+function gainPerSeason(act){
+  return 0.25 * speed() * (act ? act.merit : 1);
+}
+function incomePerSeason(act){
+  var y = DATA.realm[S.realm].cost || 0;
+  if (S.realm === 0) y = S.sect ? 12 : 5;
+  var inc = y / DATA.cfg.gainSeason * (act ? act.stone : 1);
+  return Math.max(0, inc);
+}
+
+/* ================= 动作 ================= */
+function doAct(id){
+  if (S.stage !== 'play' || S.over || S.gateLock || S.curEv) return;
+  var a = null, i;
+  for (i = 0; i < DATA.acts.length; i++) if (DATA.acts[i].id === id) a = DATA.acts[i];
+  if (!a) return;
+  if (a.dan && S.stone < 8){ S.lastMsg = '灵石不够开炉。'; renderAll(); return; }
+
+  S.merit += gainPerSeason(a);
+  S.stone = Math.max(0, S.stone + incomePerSeason(a));
+  if (a.dan){ S.stone = Math.max(0, S.stone - 8); if (Math.random() < 0.3) S.dan += 1; }
+
+  advance();
+  if (S.age >= S.life){ die(); return; }
+
+  var ev = pickEvent(a.ev);
+  if (ev){ fireEvent(ev); renderAll(); return; }
+
+  if (!S.blocked && S.merit >= (DATA.need[S.realm] || 1e9)){ askBreak(); renderAll(); return; }
+  if (S.blocked && S.merit > (DATA.need[S.realm] || 1e9)) S.merit = DATA.need[S.realm];
+
+  S.lastMsg = timeLabel() + ' · ' + a.name + '。';
+  if (S.season === 0) yearNote();
+  renderAll();
+}
+
+function yearNote(){
+  if (S.year % DATA.cfg.noteEvery !== 0) return;
+  var mtxt = S.blocked ? '修为早已满，他没再冲关' :
+    ('修为 ' + S.merit.toFixed(1) + ' / ' + (DATA.need[S.realm] || '—') + ' 年');
+  addLog('岁末', '第 ' + S.year + ' 年（' + S.age + ' 岁）。' + mtxt +
+    '，灵石 ' + Math.round(S.stone) + '，丹 ' + S.dan + '。', S.attrs[2] < 4 ? '心境已塌' : '');
+}
+
+/* ================= 事件 ================= */
+function pickEvent(mult){
+  if (Math.random() > DATA.cfg.evRate * (mult || 1)) return null;
+  if (!S.cool) S.cool = {};
+  var seg = S.age < 17 ? '幼' : (S.realm === 0 ? '凡' : '修');
+  var pool = [], i, e;
+  for (i = 0; i < DATA.events.length; i++){
+    e = DATA.events[i];
+    if (e.seg !== '常' && e.seg !== seg) continue;
+    if ((S.cool[e.id] || 0) > S.year) continue;   // 冷却中，不当场复读
+    pool.push(e);
+  }
+  if (!pool.length) return null;
+  var t = 0;
+  for (i = 0; i < pool.length; i++) t += pool[i].w;
+  var r = Math.random() * t;
+  for (i = 0; i < pool.length; i++){ r -= pool[i].w; if (r <= 0) return pool[i]; }
+  return pool[0];
+}
+function segLine(seg){
+  var pool = [], i;
+  for (i = 0; i < DATA.events.length; i++) if (DATA.events[i].seg === seg) pool.push(DATA.events[i]);
+  if (!pool.length) return '';
+  var t = '', last = S['_last' + seg] || '';
+  for (i = 0; i < 8; i++){
+    t = pick(pool).text;
+    if (t !== last) break;
+  }
+  S['_last' + seg] = t;
+  return t;
+}
+function fireEvent(ev){
+  if (!S.cool) S.cool = {};
+  var n = (S.coolN && S.coolN[ev.id]) || 0;
+  S.coolN = S.coolN || {};
+  S.coolN[ev.id] = n + 1;
+  S.cool[ev.id] = S.year + 8 + 6 * n;   // 同一件事越往后越难得再遇
+  S.used[ev.id] = true;
+  applyEff(ev.eff);
+  addLog(timeLabel(), ev.text, ev.tag || '');
+  if (S.season === 0) yearNote();
+}
+
+/* ================= 关口 ================= */
+function breakP(){
+  var st = DATA.stage[S.realm];
+  if (!st) return {p: 0, parts: []};
+  var p = st.base / DATA.cfg.triesPerLife;
+  var parts = [], i;
+  for (i = 0; i < st.which.length; i++){
+    var k = st.which[i];
+    var v = DATA.cond[k][S.cond[k]];
+    p *= v;
+    parts.push(k + v.toFixed(2));
+  }
+  return {p: Math.max(0.0001, Math.min(0.95, p)), parts: parts, st: st};
+}
+
+function askBreak(){
+  S.gateLock = true;
+  // 这一关试满了：不再给机会，只能走完剩下的日子
+  if (S.triesBy[S.realm] >= DATA.triesLimit[S.realm]){
+    setGate('<h3>关口 · <span>试满了</span></h3>' +
+      '<p>这一关你试了 ' + S.triesBy[S.realm] + ' 次，都没成。' +
+      '「' + DATA.realm[S.realm].n + '」这一辈子就到这里了。</p>' +
+      '<div class="opts"><button class="opt" data-act="giveUp">走完剩下的日子' +
+      '<small>不再冲关，只过日子</small></button></div>');
+    S.lastMsg = timeLabel() + ' · 这一关试满了。';
+    return;
+  }
+  var b = breakP();
+  var cost = DATA.cost[S.realm] || 0;
+  var hurt = S.age < (S.hurtUntil || 0);
+  var can = S.stone >= cost && !hurt;
+  var left = DATA.triesLimit[S.realm] - S.triesBy[S.realm];
+  var h = '<h3>关口 · <span>' + DATA.realm[S.realm].n + ' → ' +
+    (DATA.realm[S.realm+1] ? DATA.realm[S.realm+1].n : '—') + '</span>　' +
+    '<span class="dim">还剩 ' + left + ' 次</span></h3>' +
+    '<p>修为满了，攒了 ' + DATA.need[S.realm] + ' 年。这一关要 <b>' + cost + '</b> 石，你有 ' +
+    Math.round(S.stone) + ' 石、丹 ' + S.dan + '。' +
+    (hurt ? '<br><span class="dn">经脉未复，还要 ' + (S.hurtUntil - S.age) + ' 年。</span>' : '') + '<br>' +
+    '<span class="dim">' + b.st.which.join(' × ') + '：' + b.parts.join(' × ') +
+    ' = ' + (b.p*100).toFixed(2) + '%　（表：' + b.st.name + ' 基准 ' +
+    (b.st.base*100).toFixed(1) + '% ÷3）　失败：' + DATA.failNote[S.realm] + '</span></p>' +
+    '<div class="opts">' +
+    '<button class="opt" data-act="doBreak" data-arg="0"' + (can ? '' : ' disabled') + '>就这么冲' +
+    '<small>' + (hurt ? '先养伤' : (can ? DATA.failNote[S.realm] : '灵石不够')) + '</small></button>' +
+    '<button class="opt" data-act="doBreak" data-arg="1"' + (can && S.dan > 0 ? '' : ' disabled') + '>服丹再冲' +
+    '<small>成率 ×' + DATA.cfg.danBoost + (S.dan > 0 ? '' : ' · 无丹') + '</small></button>' +
+    '<button class="opt" data-act="holdSeason">再攒一季<small>进度不涨，钱会多</small></button>' +
+    '</div>';
+  setGate(h);
+  S.lastMsg = timeLabel() + ' · 卡在「' + DATA.realm[S.realm].n + '」这一关。';
+}
+
+function giveUp(){
+  S.gateLock = false; setGate('');
+  S.blocked = true;
+  S.lastMsg = '他不再冲关了。往后的日子，一年一年过。';
+  renderAll();
+}
+
+function doBreak(useDan){
+  var b = breakP();
+  var cost = DATA.cost[S.realm] || 0;
+  if (S.stone < cost){ S.lastMsg = '灵石不够。'; return; }
+  if (S.age < (S.hurtUntil || 0)){ S.lastMsg = '经脉未复，还要 ' + (S.hurtUntil - S.age) + ' 年。'; return; }
+  S.stone -= cost;
+  var p = b.p;
+  if (useDan && S.dan > 0){ S.dan -= 1; p = Math.min(0.95, p * DATA.cfg.danBoost); }
+  S.merit = 0; S.tries++; S.triesBy[S.realm] = (S.triesBy[S.realm] || 0) + 1;
+  S.gateLock = false; setGate('');
+  advance();                       // 冲关也是一季
+  if (Math.random() < p){
+    S.realm++;
+    S.life = DATA.realm[S.realm].life + S.attrs[0];
+    S.cond['人劫'] = weighted([['无',0.7],['扰',0.3]]);
+    S.hurtUntil = 0;
+    addLog(timeLabel(), '冲关成功 —— 踏进' + DATA.realm[S.realm].n + '，寿元到 ' + S.life + ' 岁。', '境界+1', true);
+    var bl = segLine('破');
+    if (bl) addLog(timeLabel(), bl, '');
+    S.lastMsg = '进了' + DATA.realm[S.realm].n + '。';
+    if (S.realm >= 4){ ending('飞升'); return; }
+  } else {
+    var fc = DATA.failCode[S.realm];
+    var tail = '';
+    if (fc === 'death'){
+      addLog(timeLabel(), segLine('败') + '　身死道消。', '命没了', true);
+      S.life = S.age; S.over = true; ending(null); return;
+    } else if (fc === 'cripple'){
+      S.life += DATA.cfg.failLife;
+      S.attrs[2] = Math.max(0, S.attrs[2] - 3);
+      S.crippled = true;
+      S.hurtUntil = S.age + 6;
+      tail = '道基崩了，从此修不成什么。寿减十年。';
+    } else if (fc === 'life10'){
+      S.life += DATA.cfg.failLife;
+      S.attrs[2] = Math.max(0, S.attrs[2] + DATA.cfg.failMood);
+      S.hurtUntil = S.age + 3;
+      tail = '经脉受损，寿减十年，三年内不能再冲。';
+    } else {
+      S.attrs[2] = Math.max(0, S.attrs[2] + DATA.cfg.failMood);
+      S.hurtUntil = S.age + 1;
+      tail = '没什么大碍，从头再攒。';
+    }
+    S.flags.hurt = (S.flags.hurt || 0) + 1;
+    addLog(timeLabel(), segLine('败') + '　' + tail, '心境-1', true);
+    S.lastMsg = '没冲过去。' + (p < 0.001 ? '这一关本来就不该是他能过的。' : '');
+    if (S.life <= S.age){ die(); return; }
+  }
+  if (S.age >= S.life){ die(); return; }
+  renderAll();
+}
+
+var HOLD = [
+  '又攒了一季，钱多了一点，修为原地不动。',
+  '你把手上的活计做完，灵石进了口袋，蒲团上落了一层灰。',
+  '这一季全用来攒钱。丹炉冷着，剑也没出鞘。',
+  '攒了一季的灵石，离那一关还差一些。'
+];
+function holdSeason(){
+  S.gateLock = false; setGate('');
+  advance();
+  if (S.age >= S.life){ die(); return; }
+  S.stone += incomePerSeason(null);
+  var t = '';
+  for (var k = 0; k < 6; k++){ t = pick(HOLD); if (t !== lastHold) break; }
+  lastHold = t;
+  addLog(timeLabel(), t, '灵石+');
+  renderAll();
+  askBreak();
+}
+
+/* ================= 死与结局 ================= */
+function die(){
+  S.over = true;
+  if (S.life < S.age) S.life = S.age;
+  ending(null);
+  renderAll();
+}
+function ending(kind){
+  S.stage = 'over'; S.over = true;
+  var txt = '';
+  if (kind === '回家') txt = '【凡人亦可】没去，也就不必去了。';
+  else if (kind === '飞升') txt = '【元婴】你坐上了那个位子。底下二十一个金丹，四百年一个空位。';
+  else if (S.realm === 0) txt = '【凡人亦可】一辈子没能引气入体，也好好过完了一生。';
+  else if (S.realm === 1) txt = '【炼气而终】你在关口上冲了 ' + S.tries + ' 次，一次也没成。';
+  else if (S.realm === 2) txt = '【筑基真修】你比多数人走得远。再往上，要的不是修为，是运气。';
+  else txt = '【金丹】差一步。那一步不在这辈子的账上。';
+  if (kind !== '回家' && kind !== '飞升') txt = '寿元到了。' + txt;
+  addLog(timeLabel(), txt, '', true);
+  setGate('');
+  renderActs();
+  S.lastMsg = '这一世完了。';
+  setTimeout(function(){ showBook(true); }, 300);
+}
+
+/* ================= 入道关口 ================= */
+function gotoSectGate(){
+  S.gateLock = true;
+  setGate(
+    '<h3>关口 · <span>入道</span></h3>' +
+    '<p>十二岁，山外来了几位修士，在镇上挑有灵根的孩子。你被测了出来。往哪走？</p>' +
+    '<div class="opts">' +
+    '<button class="opt" data-act="chooseSect" data-arg="zong">拜入宗门<small>功法中乘 · 迁到「脉上」灵气 1.60 · 年入 12</small></button>' +
+    '<button class="opt" data-act="chooseSect" data-arg="san">做个散修<small>自学野法 · 留在本地 · 年入 5</small></button>' +
+    '<button class="opt" data-act="chooseSect" data-arg="home">回家种地<small>不入道</small></button>' +
+    '</div>'
+  );
+}
+function chooseSect(kind){
+  S.entered = true;
+  if (kind === 'zong'){
+    S.sect = true;
+    S.cond['方法'] = '同门';
+    S.cond['功法'] = '中乘';
+    S.cond['地点'] = '脉上';
+    S.qiLevel = '脉上';
+    S.cond['天资'] = weighted([['上品',0.25],['中品',0.67],['下品',0.08]]);
+    S.attrs[0] += 1;
+    addLog('12 岁', '跟着修士进了山门，领到一套灰扑扑的弟子服和一块刻着名字的木牌。', '声望+1', true);
+    S.flags.fame = 1;
+    S.lastMsg = '进了山门。选一件事做，一拍就是三个月。';
+  } else if (kind === 'san'){
+    S.sect = false;
+    S.cond['方法'] = '自学';
+    S.cond['功法'] = '野法';
+    addLog('12 岁', '谢了那位修士，回家收拾了个包袱，照着坊市买的口诀自己练。', '心境+1', true);
+    S.attrs[2] += 1;
+    S.lastMsg = '做了散修。七个条件里，他只能管住两个。';
+  } else {
+    addLog('12 岁', '你摇了摇头。修士看了你一眼，转身走了。', '', true);
+    ending('回家');
+    renderAll();
+    return;
+  }
+  S.gateLock = false;
+  setGate('');
+  S.stage = 'play';
+  renderAll();
+  renderActs();
+}
+
+/* ================= 渲染 ================= */
+function addLog(ageLabel, text, tag, big){
+  S.log.push({a: ageLabel, t: text, g: tag || '', b: !!big});
+  var box = document.getElementById('log');
+  var d = document.createElement('div');
+  d.className = 'ev' + (big ? ' big' : '');
+  d.innerHTML = '<span class="age">' + ageLabel + '</span><span class="tx">' + text +
+                (tag ? '<span class="tag ' + tagClass(tag) + '">' + tag + '</span>' : '') + '</span>';
+  box.appendChild(d);
+  if (window.innerWidth > 760) box.scrollTop = box.scrollHeight;
+}
+function tagClass(t){
+  if (t.indexOf('+') >= 0 && t.indexOf('-') < 0) return 'up';
+  if (t.indexOf('-') >= 0 || t.indexOf('↓') >= 0) return 'dn';
+  return 'hi';
+}
+function setGate(html){
+  var g = document.getElementById('gate');
+  if (!html){ g.style.display = 'none'; g.innerHTML = ''; return; }
+  g.style.display = 'block';
+  g.innerHTML = html;
+  var btns = g.querySelectorAll('.opt');
+  for (var i = 0; i < btns.length; i++){
+    btns[i].addEventListener('click', function(){
+      var fn = window[this.dataset.act];
+      if (fn) fn(this.dataset.arg);
+    });
+  }
+}
+function renderAll(){
+  if (!S) return;
+  document.getElementById('realm').textContent = DATA.realm[S.realm].n;
+  document.getElementById('seal').textContent = DATA.realm[S.realm].n;
+  for (var i = 0; i < 5; i++) document.getElementById('a' + i).textContent = S.attrs[i];
+  document.getElementById('meta').textContent =
+    S.age + ' / ' + S.life + ' 岁 · ' + seasonName() + ' · 灵石 ' + Math.round(S.stone) +
+    ' · 丹 ' + S.dan;
+  var need = DATA.need[S.realm] || 1;
+  document.getElementById('prog').style.width =
+    Math.max(0, Math.min(1, S.merit / need)) * 100 + '%';
+  var rn = ['—','天灵根','双灵根','三灵根','四灵根','五灵根'][S.rangen] || '—';
+  document.getElementById('foot').textContent =
+    rn + (S.elems.length ? '（' + S.elems.join('') + '）' : '') +
+    ' · 灵气 ' + (DATA.qi[S.qiLevel] || 0.35).toFixed(2) +
+    ' · 伤势 ' + S.flags.hurt + ' · 声望 ' + S.flags.fame +
+    (S.entered ? (S.sect ? ' · 宗门' : ' · 散修') : '');
+  document.getElementById('msg').textContent = S.lastMsg;
+  if (S.stage === 'play') renderActs();
+}
+function renderActs(){
+  var box = document.getElementById('acts');
+  if (!S || S.stage !== 'play' || S.over){
+    box.innerHTML = '<span style="font-size:12.5px;color:#8b8071">这一世已经过完了。点右上「重开一世」。</span>';
+    return;
+  }
+  var h = '', i;
+  for (i = 0; i < DATA.acts.length; i++){
+    var a = DATA.acts[i];
+    var dis = (S.gateLock || S.curEv) ? ' disabled' : '';
+    h += '<button class="act" data-act="doAct" data-arg="' + a.id + '"' + dis + '>' +
+         '<b>' + a.name + '</b><small>' + a.sub + '</small></button>';
+  }
+  box.innerHTML = h;
+  var bs = box.querySelectorAll('.act');
+  for (i = 0; i < bs.length; i++){
+    bs[i].addEventListener('click', function(){
+      var fn = window[this.dataset.act];
+      if (fn) fn(this.dataset.arg);
+    });
+  }
+}
+
+/* ================= 出生面板 ================= */
+var born = null;
+function showBorn(){
+  S = freshState();
+  born = {originId:'nong', rangen:ri(1,5), elems:[], pts:12, add:[0,0,0,0]};
+  rollElems();
+  drawBorn();
+  document.getElementById('mask').classList.add('on');
+}
+function rollElems(){
+  var pool = DATA.elements.slice(), out = [];
+  for (var i = 0; i < born.rangen; i++) out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  born.elems = out;
+}
+function drawBorn(){
+  var s = document.getElementById('sheet');
+  var h = '<h2>这一世，从哪儿开始</h2>';
+  h += '<h4>出身</h4><div class="pickrow">';
+  for (var i = 0; i < DATA.origin.length; i++){
+    var o = DATA.origin[i];
+    h += '<button class="pick' + (born.originId === o.id ? ' on' : '') + '" data-born="origin" data-arg="' + o.id + '">' +
+         o.name + '<small>' + o.sub + '</small></button>';
+  }
+  h += '</div>';
+  h += '<h4>灵根　<span class="dim">根数越少，修得越快；五灵根最杂</span></h4><div class="rg">';
+  for (var r = 1; r <= 5; r++){
+    h += '<span class="' + (born.rangen === r ? 'on' : '') + '">' + ['','天','双','三','四','五'][r] + '灵根</span>';
+  }
+  h += '</div>';
+  h += '<p class="dim" style="margin-top:8px">五行：' + born.elems.join(' · ') +
+       '　速度 ×' + DATA.rangen[born.rangen].toFixed(2) + '　（灵根天定，只能重测）</p>';
+  h += '<button class="chip" data-born="reroll" style="margin-bottom:4px">重测灵根</button>';
+  h += '<h4>加点　<span class="dim">还剩 ' + born.pts + ' 点</span></h4>';
+  var names = ['根骨','悟性','心境','机缘'];
+  for (var k = 0; k < 4; k++){
+    h += '<div class="pt"><span class="nm">' + names[k] + '</span>' +
+      '<button data-born="minus" data-arg="' + k + '"' + (born.add[k] <= 0 ? ' disabled' : '') + '>−</button>' +
+      '<div class="bar2"><i style="width:' + (born.add[k] / 8 * 100) + '%"></i></div>' +
+      '<span class="vl">' + born.add[k] + '</span>' +
+      '<button data-born="plus" data-arg="' + k + '"' + (born.pts <= 0 ? ' disabled' : '') + '>+</button></div>';
+  }
+  h += '<p class="dim">根骨加寿元（每点 +1 岁）；悟性加修炼速度；心境低于 4 会坐不住；机缘只影响遇事的运气。</p>';
+  h += '<button class="chip close" data-born="start">就这一世</button>';
+  s.innerHTML = h;
+  var bs = s.querySelectorAll('[data-born]');
+  for (var b = 0; b < bs.length; b++){
+    bs[b].addEventListener('click', function(){
+      var k = this.dataset.born, v = this.dataset.arg;
+      if (k === 'origin') born.originId = v;
+      else if (k === 'reroll'){ born.rangen = ri(1,5); rollElems(); }
+      else if (k === 'plus' && born.pts > 0){ born.add[+v]++; born.pts--; }
+      else if (k === 'minus' && born.add[+v] > 0){ born.add[+v]--; born.pts++; }
+      else if (k === 'start'){ beginLife(); return; }
+      drawBorn();
+    });
+  }
+}
+function beginLife(){
+  var o = null, i;
+  for (i = 0; i < DATA.origin.length; i++) if (DATA.origin[i].id === born.originId) o = DATA.origin[i];
+  S.originId = o.id;
+  S.rangen = born.rangen;
+  S.elems = born.elems;
+  S.attrs = [3 + born.add[0], 3 + born.add[1], 3 + born.add[2], 3 + born.add[3], o.jia];
+  S.stone = o.stone;
+  S.qiLevel = o.qi;
+  S.cond['地点'] = o.place;
+  S.life = DATA.realm[0].life + S.attrs[0];
+  S.cond['天资'] = born.rangen <= 2 ? '上品' : (born.rangen === 3 ? '中品' : (born.rangen === 4 ? '中品' : '下品'));
+  document.getElementById('mask').classList.remove('on');
+  document.getElementById('log').innerHTML = '';
+  prepYears(o);
+}
+function prepYears(o){
+  var lines = [
+    ['6 岁', '六岁这年，你知道自己跟别人不太一样 —— 你能听见水底下的声音。', '悟性+1'],
+    ['7 岁', '你出生在' + o.name + '，' + o.sub.split('·')[0].trim() + '。', ''],
+    ['8 岁', '私塾的先生说你记性好，就是坐不住。', '悟性+1'],
+    ['9 岁', '家里揭不开锅，你去河边给人洗了半年的衣裳。', '心境+1'],
+    ['10 岁', '镇上来了个卖符纸的瘸子，你替他跑了一趟腿，他给了你一张没用的符。', '机缘+1'],
+    ['11 岁', '村里口口相传：山上有仙人。你抬头看了很久，什么也没看见。', '']
+  ];
+  for (var i = 0; i < lines.length; i++){
+    var L = lines[i];
+    if (L[2] === '悟性+1') S.attrs[1]++;
+    else if (L[2] === '心境+1') S.attrs[2]++;
+    else if (L[2] === '机缘+1') S.attrs[3]++;
+    addLog(L[0], L[1], L[2]);
+  }
+  S.stage = 'born';
+  renderAll();
+  gotoSectGate();
+}
+
+/* ================= 规矩 / 这本账 ================= */
+function showRules(){
+  var s = document.getElementById('sheet');
+  s.innerHTML = '<h2>规矩</h2>' +
+    '<p><b>时间：</b>一拍 = 一季 = 三个月。一年四季，每季只能做一件事。年龄只在换年时长。</p>' +
+    '<p><b>进度单位是年。</b>关卡要攒几年，取自「境界 · 突破」表的「要年」：' +
+    DATA.breakthroughYears + '。</p>' +
+    '<p><b>过关是一道乘法。</b>关卡越高，乘的项越多：' + DATA.stage.map(function(x){
+      return x.name + ' 乘 ' + x.items + ' 项';
+    }).join('；') + '。任何一项是 0.02，整条就废。</p>' +
+    '<p><b>冲关失败扣十年寿元。</b>买的起的只有功法、地点、丹药、护法；天资和勤勉买不到。</p>' +
+    '<button class="chip close" data-x="close">知道了</button>';
+  openSheet();
+}
+function showBook(over){
+  var s = document.getElementById('sheet');
+  var rows = '', i;
+  for (i = 0; i < DATA.condOrder.length; i++){
+    var k = DATA.condOrder[i];
+    rows += '<tr><td>' + k + '</td><td>' + S.cond[k] + '</td><td>' +
+            DATA.cond[k][S.cond[k]].toFixed(2) + '</td></tr>';
+  }
+  var src = '';
+  for (i = 0; i < WORLD.meta.sources.length; i++){
+    var x = WORLD.meta.sources[i];
+    src += '<tr><td>' + x.file + '</td><td>' + x.tables.join('、') + '</td><td>' + x.rows + '</td></tr>';
+  }
+  s.innerHTML = '<h2>' + (over ? '这一世的账' : '这本账') + '</h2>' +
+    '<p>' + (over ? '完了' : '还活着') + '，' + S.age + ' 岁，' + DATA.realm[S.realm].n +
+    '，冲过 ' + S.tries + ' 次关。</p>' +
+    '<table><tr><th>项</th><th>这一世</th><th>系数</th></tr>' + rows + '</table>' +
+    '<h4>这一页的数从哪来</h4>' +
+    '<table><tr><th>表</th><th>用到的</th><th>行</th></tr>' + src +
+    '<tr><td colspan="2">合计</td><td>' + WORLD.meta.tables + ' 张 / ' + WORLD.meta.rows + ' 行</td></tr></table>' +
+    '<p class="dim">编译于 ' + WORLD.meta.built + '。改表后重跑 web/build.py，这一页跟着变。</p>' +
+    '<button class="chip close" data-x="close">合上</button>';
+  openSheet();
+}
+function openSheet(){
+  document.getElementById('mask').classList.add('on');
+  var cs = document.getElementById('sheet').querySelectorAll('[data-x]');
+  for (var i = 0; i < cs.length; i++){
+    cs[i].addEventListener('click', function(){
+      document.getElementById('mask').classList.remove('on');
+    });
+  }
+}
+
+/* ================= 交互 ================= */
+document.getElementById('btnMenu').addEventListener('click', showRules);
+document.getElementById('btnBook').addEventListener('click', function(){
+  if (S && S.stage === 'play') showBook(false); else showRules();
+});
+document.getElementById('btnYear').addEventListener('click', function(){
+  if (!S || S.stage !== 'play' || S.over || S.gateLock) return;
+  for (var i = 0; i < 4; i++){
+    if (S.over || S.gateLock) break;
+    doAct('zuo');
+  }
+});
+document.getElementById('btnAuto').addEventListener('click', function(){
+  var b = this;
+  if (autoTimer){ clearInterval(autoTimer); autoTimer = null; b.classList.remove('on'); return; }
+  b.classList.add('on');
+  autoTimer = setInterval(function(){
+    if (!S || S.over || S.gateLock || S.stage !== 'play'){
+      b.classList.remove('on'); clearInterval(autoTimer); autoTimer = null; return;
+    }
+    doAct('zuo');
+  }, 420);
+});
+document.getElementById('btnNew').addEventListener('click', function(){
+  if (autoTimer){ clearInterval(autoTimer); autoTimer = null; document.getElementById('btnAuto').classList.remove('on'); }
+  document.getElementById('log').innerHTML = '';
+  showBorn();
+});
+
+/* ================= 启动 ================= */
+DATA.breakthroughYears = DATA.need.join(' / ');
+showBorn();
+</script>
+</body>
+</html>

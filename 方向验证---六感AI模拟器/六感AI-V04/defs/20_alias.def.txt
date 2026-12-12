@@ -1,0 +1,86 @@
+# ============ 别名层 ============
+# 同一概念的另一个写法。别名的存在，就是为了让改字不断档。
+#
+#   @alias 旧写法 {内核字}    V3 迁徙、同义换字
+#   @sim   模拟标签 {内核字}  模拟器要的行为标签，标记而非冒充原子
+
+@alias 休 {歇}
+@alias 闻 {嗅}
+@alias 尝 {味}
+@alias 触 {摸}
+@alias 喊 {叫}
+@alias 扔 {投}
+@alias 建 {造}
+@alias 修 {造}
+@alias 打 {击}
+@alias 斗 {争}
+@alias 躲 {藏}
+@alias 抢 {抓}
+@alias 守 {护}
+@alias 求 {问}
+@alias 测 {量}
+@alias 还 {回}
+@alias 似 {同}
+@alias 和 {与}
+@alias 且 {与}
+@alias 为 {因}
+@alias 没 {无}
+@alias 在 {内}
+@alias 泉 {水}
+@alias 岩 {石}
+@alias 籽 {种}
+@alias 棍 {枝}
+@alias 话 {说}
+@alias 船 {木}
+@alias 药 {毒}
+@alias 煮 {水+火}
+@alias 养 {给+食}
+@alias 婴 {人+小}
+@alias 孩 {人+小}
+@alias 握 {抓}
+@alias 持 {抓}
+@alias 接 {得}
+@alias 刺 {插}
+@alias 拆 {分}
+@alias 育 {生}
+@alias 算 {数}
+@alias 名 {叫}
+@alias 令 {说}
+
+@alias wind {风}
+@alias cave {洞}
+@alias flee {逃}
+@alias crawl {爬}
+@alias bind {绑}
+@alias call {叫}
+@alias ache {痛}
+@alias strike {击}
+@alias trade {换}
+@alias sharpen {磨}
+@alias lie {说}
+@alias weep {哭}
+@alias shout {叫}
+@alias yell {叫}
+@alias hit {击}
+@alias sting {刺}
+@alias squeeze {压}
+@alias pour {浇}
+@alias bake {烤}
+@alias mill {磨}
+@alias plait {编}
+@alias spin {织}
+@alias creep {潜}
+@alias lurk {潜}
+@alias wander {走}
+@alias roam {走}
+@alias sense {感}
+@alias perceive {感}
+@alias notice1 {觉}
+
+@alias 拿 {取}
+@alias 两 {二}
+@alias 过 {走}
+
+@sim 抢 {抓}
+@sim 偷 {取}
+@sim 骗 {说}

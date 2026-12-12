@@ -1,0 +1,26 @@
+在 Windows 11 里，想要把“Edit with IDLE”直接加到第一栏（即现代化右键菜单），确实没法直接做到。你截图里看到的那个选项，是 Python 安装程序按旧版 Windows 规范（传统菜单）注册的，所以它只存在于“显示更多选项”里。
+
+不过，有两个实用的方法可以解决这个问题：
+
+### 🛠️ 方案一：恢复经典右键菜单（推荐）
+这是最一劳永逸的方法，能让你的右键菜单直接变回 Windows 10 那种完整样式，“Edit with IDLE”就会直接出现在第一栏，省去每次点“显示更多选项”的麻烦。
+
+1.  按下 `Win + R` 键，输入 `cmd`，然后按 `Ctrl + Shift + Enter` 以管理员身份运行命令提示符。
+2.  在窗口中粘贴并回车执行以下命令：
+    ```cmd
+    reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve
+    ```
+3.  接着运行下面的命令，让资源管理器重启生效：
+    ```cmd
+    taskkill /f /im explorer.exe & start explorer.exe
+    ```
+执行完成后，右键菜单就会变回经典样式了。
+
+> **如果想恢复**：只需执行 `reg delete "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" /f` 然后重启资源管理器即可。
+
+### ⌨️ 方案二：使用快捷键快速调出
+如果不想修改系统设置，可以用这个临时办法：
+在右键点击文件时，同时按住 `Shift` 键再点击鼠标右键，或者在右键后直接按 `Shift + F10`，就能直接弹出完整菜单，然后快速找到“Edit with IDLE”。
+
+### 💡 补充说明
+如果你发现“Edit with IDLE”选项不见了，可以试着修复一下 Python 安装：找到控制面板里的 Python，点击“更改”进入修改界面，在“Advanced Options”里勾选“Add context menu items”，就能把它找回来。
