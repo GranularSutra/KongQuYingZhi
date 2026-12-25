@@ -42,7 +42,7 @@ My English is not proficient. Use LLM translation.
 Prioritize Chinese docs. Tell translator to stick to literal meaning.
 
 ## License Notice
-Copy & redistribution permitted with clear author, project and timestamp attribution. Removing authorship or falsifying origin is forbidden. Closed-source commercial use and derivative patent applications require written permission.
+Cleaning now,so,Reserve all rights
 
 ## Notes
 I am not fluent in English. Please use an LLM to translate the documentation before reading.
