@@ -52,5 +52,7 @@
 - github   https://github.com/GranularSutra/KongQuYingZhi
 - bilibili https://space.bilibili.com/21497207
 
+## 其他
+（大部分内容，尚未及时更新，但理论部分，虽然陈旧，够用）
 
 
